@@ -18,7 +18,6 @@ const PRIVACY_POLICY_TODOS = {
   lastUpdatedDate: '[TODO: tanggal terakhir diperbarui]',
   dataController: '[TODO: nama pengendali data]',
   dataProtectionOfficer: '[TODO: nama atau jabatan petugas pelindungan data pribadi]',
-  contactEmail: '[TODO: alamat email resmi kontak privasi]',
   inactiveAccountRetention:
     '[TODO: masa penyimpanan data akun yang dinonaktifkan dan prosedur penghapusan permanen]',
   auditLogRetention: '[TODO: masa penyimpanan catatan aktivitas keamanan (log audit)]',
@@ -37,6 +36,7 @@ const contactAddress = computed(
   () => settingsStore?.contactAddress || DEFAULT_PUBLIC_SETTINGS.contactAddress,
 );
 const contactPhone = '0542 772158';
+const contactEmail = 'kelurahanmanggar@gmail.com';
 
 const tocItems = [
   { id: 'data-dikumpulkan', number: '1', label: 'Data yang Dikumpulkan' },
@@ -49,58 +49,33 @@ const tocItems = [
   { id: 'kontak', number: '8', label: 'Kontak' },
 ] as const;
 
-const legalBases = [
-  {
-    title: 'Persetujuan yang sah secara eksplisit dari Subjek Data Pribadi',
-    description:
-      'Digunakan saat Anda mendaftarkan akun pengguna pada portal atau ketika Anda secara sukarela menekan tombol pengaktifan lokasi pada halaman Peta untuk menghitung jarak ke titik fasilitas maupun Ketua RT.',
-  },
-  {
-    title:
-      'Pelaksanaan tugas dalam rangka kepentingan umum, pelayanan publik, atau pelaksanaan kewenangan Pengendali Data Pribadi berdasarkan peraturan perundang-undangan',
-    description:
-      'Digunakan untuk menyajikan informasi pejabat kelurahan, direktori kontak pelayanan Ketua RT, serta informasi pengelola Bank Sampah Unit (BSU) guna mendukung keterbukaan informasi dan pelayanan warga di lingkungan kelurahan.',
-  },
-  {
-    title:
-      'Pemenuhan kewajiban hukum dan pemenuhan kepentingan yang sah lainnya dengan memperhatikan keseimbangan hak Subjek Data Pribadi',
-    description:
-      'Digunakan untuk menjaga keamanan sistem informasi, mencegah akses tidak sah maupun penyalahgunaan otomatis, serta mencatat riwayat perubahan konten oleh pengelola.',
-  },
-] as const;
-
 const thirdPartyServices = [
   {
     name: 'Google (Layanan Masuk dengan Akun Google)',
-    purpose: 'Autentikasi akun pengguna yang memilih masuk menggunakan akun Google.',
-    dataProcessed:
-      'Alamat email terverifikasi dan pengenal akun Google yang diteruskan saat proses masuk berlangsung.',
+    purpose: 'Autentikasi pengguna yang masuk menggunakan akun Google.',
+    dataProcessed: 'Alamat email terverifikasi dan pengenal akun Google.',
   },
   {
     name: 'Cloudflare Turnstile',
-    purpose:
-      'Perlindungan keamanan pada formulir pendaftaran, masuk, verifikasi kode sekali pakai (OTP), dan penyiapan kata sandi awal agar terhindar dari penyalahgunaan program otomatis.',
-    dataProcessed:
-      'Token pemeriksaan keamanan beserta alamat IP perangkat pengunjung saat formulir dikirimkan.',
+    purpose: 'Perlindungan formulir autentikasi dari penyalahgunaan program otomatis (bot).',
+    dataProcessed: 'Token pemeriksaan keamanan dan alamat IP perangkat saat formulir dikirimkan.',
   },
   {
     name: 'Resend',
-    purpose:
-      'Pengiriman pesan email otomatis yang berisi kode verifikasi 6 digit (OTP) saat pendaftaran akun baru.',
-    dataProcessed:
-      'Alamat email tujuan yang didaftarkan oleh pengguna beserta isi pesan verifikasi.',
+    purpose: 'Pengiriman email kode verifikasi (OTP) saat pendaftaran akun.',
+    dataProcessed: 'Alamat email tujuan dan isi pesan verifikasi.',
   },
   {
     name: 'OpenStreetMap',
     purpose: 'Penyediaan gambar peta dasar pada halaman Peta interaktif dan pemilih titik lokasi.',
     dataProcessed:
-      'Saat peta dimuat, peramban pengunjung mengambil gambar peta langsung dari server OpenStreetMap sehingga alamat IP dan permintaan peramban pengunjung terlihat oleh layanan OpenStreetMap.',
+      'Peramban mengambil gambar peta langsung dari server OpenStreetMap sehingga alamat IP pengunjung terlihat oleh layanan tersebut.',
   },
   {
     name: 'Badan Meteorologi, Klimatologi, dan Geofisika (BMKG)',
     purpose: 'Penyediaan informasi prakiraan cuaca wilayah Kelurahan Manggar pada halaman Beranda.',
     dataProcessed:
-      'Data cuaca diambil secara berkala oleh server SIDATA dari layanan terbuka BMKG tanpa mengirimkan data pribadi pengunjung kepada BMKG.',
+      'Diambil berkala oleh server SIDATA dari layanan terbuka BMKG tanpa mengirimkan data pribadi pengunjung.',
   },
 ] as const;
 
@@ -108,22 +83,22 @@ const subjectRights = [
   {
     title: 'Hak atas Informasi, Akses, dan Salinan Data',
     description:
-      'Anda berhak memperoleh kejelasan mengenai identitas pengelola, tujuan pemrosesan, serta meminta akses dan salinan atas data pribadi Anda yang tersimpan di dalam SIDATA.',
+      'Meminta kejelasan tujuan pemrosesan serta akses dan salinan atas data pribadi Anda yang tersimpan di SIDATA.',
   },
   {
     title: 'Hak atas Perbaikan dan Pembaruan Data',
     description:
-      'Anda berhak meminta perbaikan, pelengkapan, atau pembaruan apabila terdapat data pribadi yang tidak akurat atau sudah berubah. Pemilik akun juga dapat memperbarui kata sandi secara mandiri melalui menu profil setelah masuk.',
+      'Meminta perbaikan atau pembaruan data pribadi yang tidak akurat; pemilik akun juga dapat memperbarui kata sandi melalui menu profil.',
   },
   {
     title: 'Hak Menarik Kembali Persetujuan dan Mengakhiri Pemrosesan',
     description:
-      'Anda berhak menarik kembali persetujuan pemrosesan data pribadi dan meminta pengakhiran pemrosesan. Untuk izin lokasi pada halaman Peta, Anda dapat mencabut izin kapan saja melalui pengaturan peramban atau menekan pilihan kembali ke pusat kelurahan.',
+      'Menarik kembali persetujuan pemrosesan data pribadi, termasuk mencabut izin lokasi peta kapan saja melalui pengaturan peramban.',
   },
   {
     title: 'Hak atas Penghapusan Data dan Pengajuan Keberatan',
     description:
-      'Anda berhak meminta penonaktifan akun atau penghapusan data pribadi Anda yang tidak lagi diperlukan untuk tujuan pengumpulannya, serta mengajukan keberatan atas pemrosesan data pribadi sesuai ketentuan peraturan perundang-undangan.',
+      'Meminta penonaktifan akun atau penghapusan data pribadi yang tidak lagi diperlukan, serta mengajukan keberatan sesuai ketentuan UU PDP.',
   },
 ] as const;
 </script>
@@ -142,7 +117,7 @@ const subjectRights = [
         Portal <strong>SIDATA</strong> merupakan portal profil dan informasi statistik terbuka untuk
         <strong>{{ institutionName }}</strong
         >, bukan sistem layanan administrasi kependudukan yang memungut berkas permohonan warga.
-        Pengelolaan data pribadi di dalam portal ini disusun dengan merujuk pada
+        Pengelolaan data pribadi di dalam portal ini merujuk pada
         <strong
           >Undang-Undang Republik Indonesia Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU
           PDP)</strong
@@ -150,7 +125,7 @@ const subjectRights = [
       </p>
     </TentangNotice>
 
-    <!-- Identitas Pengelola, Tanggal Berlaku, Dasar Pemrosesan & Navigasi Cepat -->
+    <!-- Identitas Pengelola, Tanggal Berlaku & Navigasi Cepat -->
     <section
       class="bg-white px-4 py-10 sm:px-6 sm:py-12"
       aria-labelledby="identitas-pengelola-title"
@@ -160,7 +135,7 @@ const subjectRights = [
           <h2 id="identitas-pengelola-title" class="text-brand-navy text-lg font-bold">
             Informasi Dokumen &amp; Identitas Pengelola Data
           </h2>
-          <p class="text-text-muted mt-2 max-w-3xl text-base">
+          <p class="text-text-muted mt-2 text-base">
             Keterangan waktu pemberlakuan kebijakan serta pihak yang bertanggung jawab atas
             pemrosesan data pribadi di portal SIDATA.
           </p>
@@ -203,28 +178,6 @@ const subjectRights = [
           </dl>
         </div>
 
-        <!-- Dasar Hukum & Dasar Pemrosesan (UU PDP) -->
-        <div class="rounded-btn border-border bg-surface-muted border p-5 sm:p-6">
-          <h3 class="text-brand-navy text-base font-bold">
-            Dasar Hukum dan Dasar Pemrosesan Data Pribadi
-          </h3>
-          <p class="text-brand-navy mt-2 text-base leading-relaxed">
-            Pemrosesan data pribadi pada SIDATA dilaksanakan berdasarkan ketentuan dalam
-            <strong>UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong> dengan
-            dasar pemrosesan meliputi:
-          </p>
-          <ul class="text-brand-navy mt-4 space-y-3 text-base">
-            <li
-              v-for="basis in legalBases"
-              :key="basis.title"
-              class="rounded-btn border-border border bg-white p-4"
-            >
-              <p class="text-brand-navy font-semibold">{{ basis.title }}</p>
-              <p class="text-text-muted mt-1 text-sm leading-relaxed">{{ basis.description }}</p>
-            </li>
-          </ul>
-        </div>
-
         <!-- Daftar Isi -->
         <nav
           aria-label="Daftar isi kebijakan privasi"
@@ -261,9 +214,9 @@ const subjectRights = [
           <h2 id="section-1-title" class="text-brand-navy text-lg font-bold">
             1. Data yang Dikumpulkan
           </h2>
-          <p class="text-brand-navy mt-2 max-w-3xl text-base leading-relaxed">
-            SIDATA hanya mengumpulkan dan memproses data yang diperlukan sesuai dengan cara Anda
-            menggunakan portal ini:
+          <p class="text-brand-navy mt-2 text-base leading-relaxed">
+            SIDATA hanya mengumpulkan dan memproses data sesuai dengan cara Anda menggunakan portal
+            ini:
           </p>
         </div>
 
@@ -272,22 +225,19 @@ const subjectRights = [
             <h3 class="text-brand-navy text-base font-bold">
               a. Pengunjung Umum (Tanpa Akun) &amp; Fitur Lokasi Peta
             </h3>
-            <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Warga dapat membaca seluruh halaman cerita statistik, katalog publikasi, daftar Ketua
-              RT, dan peta interaktif tanpa perlu mendaftar atau masuk ke akun.
-            </p>
-            <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              <strong>Tidak ada analitik perilaku atau pelacak iklan:</strong> Aplikasi SIDATA tidak
-              memasang layanan analitik pelacak perilaku pengunjung maupun pelacak periklanan pihak
-              ketiga.
-            </p>
-            <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              <strong>Lokasi pengunjung di halaman Peta:</strong> Apabila Anda menekan tombol untuk
-              mengaktifkan lokasi pada halaman Peta, peramban akan membaca koordinat lokasi
-              perangkat Anda hanya untuk menghitung jarak ke titik fasilitas atau RT. Titik lokasi
-              tersebut <strong>hanya disimpan sementara di memori peramban</strong> selama sesi tab
-              berlangsung dan <strong>tidak pernah dikirim atau disimpan ke server SIDATA</strong>.
-            </p>
+            <ul class="text-brand-navy mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+              <li>
+                <strong>Akses publik tanpa pelacak:</strong> Seluruh halaman publik dapat diakses
+                tanpa akun. SIDATA tidak memasang analitik pelacak perilaku maupun pelacak iklan
+                pihak ketiga.
+              </li>
+              <li>
+                <strong>Lokasi pengunjung di halaman Peta:</strong> Jika Anda mengaktifkan fitur
+                lokasi pada Peta, koordinat perangkat hanya disimpan sementara di memori peramban
+                selama sesi tab untuk menghitung jarak dan
+                <strong>tidak pernah dikirim ke server SIDATA</strong>.
+              </li>
+            </ul>
           </div>
 
           <div class="rounded-btn border-border border bg-white p-5">
@@ -295,25 +245,18 @@ const subjectRights = [
               b. Pengguna Terdaftar (Pengguna, Editor, Administrator)
             </h3>
             <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Bagi pengguna yang membuat akun atau diberikan akses pengelola, sistem menyimpan:
+              Bagi pengguna yang membuat akun atau memiliki akses pengelola, sistem menyimpan:
             </p>
             <ul class="text-brand-navy mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-              <li>Alamat email dan status verifikasi email.</li>
               <li>
-                Kata sandi akun (hanya untuk akun biasa, disimpan dalam bentuk tersandi satu arah
-                yang tidak dapat dikembalikan ke teks aslinya).
+                Alamat email, status verifikasi email, serta kata sandi akun (atau pengenal akun
+                Google).
               </li>
               <li>
-                Pengenal akun Google (apabila pengguna memilih masuk melalui layanan akun Google).
+                Peran akses (Pengguna, Editor, atau Administrator), status penggantian kata sandi
+                awal, serta waktu pembuatan dan pembaruan akun.
               </li>
-              <li>
-                Peran akses di dalam sistem (Pengguna, Editor, atau Administrator), status kewajiban
-                penggantian kata sandi awal, serta waktu pembuatan dan pembaruan akun.
-              </li>
-              <li>
-                Kode verifikasi sekali pakai (OTP) dalam bentuk tersandi satu arah beserta batas
-                waktu berlaku dan jumlah percobaan selama proses aktivasi email.
-              </li>
+              <li>Kode verifikasi sekali pakai (OTP) selama proses aktivasi email.</li>
             </ul>
           </div>
 
@@ -323,21 +266,14 @@ const subjectRights = [
             </h3>
             <ul class="text-brand-navy mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
               <li>
-                <strong>Cookie sesi dan keamanan:</strong> Digunakan untuk menjaga sesi masuk yang
-                aktif, memverifikasi proses masuk melalui Google, serta melindungi formulir dari
-                pemalsuan permintaan lintas situs.
+                <strong>Cookie &amp; penyimpanan lokal peramban:</strong> Digunakan untuk menjaga
+                sesi masuk, keamanan autentikasi/formulir (OAuth &amp; CSRF), serta menyimpan
+                preferensi antarmuka pengelola.
               </li>
               <li>
-                <strong>Penyimpanan lokal peramban:</strong> Digunakan secara terbatas untuk
-                menyimpan alamat halaman tujuan sementara saat proses masuk, token sementara saat
-                pengguna diwajibkan mengganti kata sandi pada login pertama, serta preferensi
-                tampilan ciut/lebar menu samping pada halaman pengelola.
-              </li>
-              <li>
-                <strong>Catatan aktivitas keamanan aplikasi:</strong> Saat terjadi aktivitas
-                autentikasi (seperti masuk, keluar, atau verifikasi akun) maupun perubahan konten
-                oleh pengelola, aplikasi mencatat jenis aktivitas, waktu, alamat email dan peran
-                pelaku, alamat IP, serta informasi peramban/perangkat.
+                <strong>Catatan aktivitas keamanan (log audit):</strong> Mencatat waktu, jenis
+                aktivitas, alamat email dan peran pelaku, alamat IP, serta informasi peramban saat
+                terjadi autentikasi atau perubahan konten.
               </li>
               <li>
                 <strong>Log akses server atau layanan hosting:</strong>
@@ -351,9 +287,8 @@ const subjectRights = [
               d. Data Pejabat, Ketua RT, dan Pengelola Komunitas
             </h3>
             <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Untuk keperluan keterbukaan informasi dan pelayanan masyarakat di wilayah
-              {{ institutionName }}, pengelola memasukkan data publik melalui sistem pengelolaan
-              konten berupa:
+              Untuk keterbukaan informasi dan pelayanan warga di {{ institutionName }}, pengelola
+              mempublikasikan:
             </p>
             <ul class="text-brand-navy mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
               <li>
@@ -364,8 +299,8 @@ const subjectRights = [
                 Nama pengelola, nomor telepon, alamat, dan titik lokasi Bank Sampah Unit (BSU).
               </li>
               <li>
-                Nama dan jabatan pimpinan serta perangkat kelurahan pada Struktur Organisasi dan
-                Tata Kerja (SOTK), serta nama dan afiliasi penulis pada halaman Cerita.
+                Nama dan jabatan perangkat kelurahan (SOTK), serta nama dan afiliasi penulis pada
+                halaman Cerita.
               </li>
             </ul>
           </div>
@@ -381,19 +316,18 @@ const subjectRights = [
     >
       <div class="mx-auto max-w-5xl">
         <h2 id="section-2-title" class="text-brand-navy text-lg font-bold">2. Penggunaan Data</h2>
-        <p class="text-text-muted mt-2 max-w-3xl text-base">
-          Data yang dikumpulkan digunakan semata-mata untuk penyelenggaraan layanan portal SIDATA:
+        <p class="text-text-muted mt-2 text-base">
+          Data yang dikumpulkan digunakan untuk penyelenggaraan layanan portal SIDATA:
         </p>
 
-        <ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <li class="rounded-btn border-border border bg-white p-5">
             <h3 class="text-brand-navy text-base font-bold">
               Penyajian Informasi Publik Kelurahan
             </h3>
             <p class="text-brand-navy mt-1.5 text-sm leading-relaxed">
-              Menampilkan statistik sektoral, narasi cerita wilayah, katalog publikasi resmi, peta
-              sebaran fasilitas, serta direktori kontak Ketua RT dan Bank Sampah Unit agar mudah
-              diakses oleh warga.
+              Menampilkan statistik sektoral, cerita wilayah, publikasi resmi, peta fasilitas, serta
+              direktori kontak Ketua RT dan Bank Sampah Unit bagi warga.
             </p>
           </li>
           <li class="rounded-btn border-border border bg-white p-5">
@@ -401,27 +335,15 @@ const subjectRights = [
               Autentikasi dan Pengelolaan Hak Akses
             </h3>
             <p class="text-brand-navy mt-1.5 text-sm leading-relaxed">
-              Memverifikasi identitas pengguna melalui kode OTP email atau akun Google, mengelola
-              sesi masuk, serta memastikan hanya Editor dan Administrator berwenang yang dapat
-              memperbarui data portal.
+              Memverifikasi identitas pengguna, mengelola sesi masuk, serta memastikan hanya Editor
+              dan Administrator berwenang yang dapat memperbarui konten.
             </p>
           </li>
           <li class="rounded-btn border-border border bg-white p-5">
             <h3 class="text-brand-navy text-base font-bold">Keamanan Sistem dan Audit Aktivitas</h3>
             <p class="text-brand-navy mt-1.5 text-sm leading-relaxed">
-              Mencegah percobaan masuk tanpa izin dan serangan otomatis, membatasi laju permintaan
-              berlebihan berdasarkan alamat IP atau akun, serta menelusuri riwayat perubahan konten
-              dan peristiwa keamanan.
-            </p>
-          </li>
-          <li class="rounded-btn border-border border bg-white p-5">
-            <h3 class="text-brand-navy text-base font-bold">
-              Perhitungan Jarak Titik Lokasi di Perangkat
-            </h3>
-            <p class="text-brand-navy mt-1.5 text-sm leading-relaxed">
-              Menghitung jarak antara posisi pengunjung (apabila izin lokasi diaktifkan) dengan
-              titik Ketua RT, Bank Sampah Unit, atau fasilitas umum langsung di dalam peramban
-              pengunjung.
+              Mencegah akses tanpa izin dan penyalahgunaan otomatis, membatasi laju permintaan
+              berlebihan, serta mencatat riwayat perubahan konten.
             </p>
           </li>
         </ul>
@@ -437,10 +359,9 @@ const subjectRights = [
       <div class="mx-auto max-w-5xl space-y-5">
         <div>
           <h2 id="section-3-title" class="text-brand-navy text-lg font-bold">3. Pihak Ketiga</h2>
-          <p class="text-brand-navy mt-2 max-w-3xl text-base leading-relaxed">
-            SIDATA tidak menjual atau menyewakan data pribadi kepada pihak mana pun. Untuk
-            menjalankan fungsi teknis tertentu, portal ini terintegrasi dengan layanan pihak ketiga
-            berikut:
+          <p class="text-brand-navy mt-2 text-base leading-relaxed">
+            SIDATA tidak menjual atau menyewakan data pribadi kepada pihak mana pun. Untuk fungsi
+            teknis tertentu, portal ini terintegrasi dengan layanan berikut:
           </p>
         </div>
 
@@ -474,12 +395,10 @@ const subjectRights = [
 
         <div class="rounded-btn border-brand-navy/20 text-brand-navy border bg-white p-5 text-sm">
           <p class="leading-relaxed">
-            <strong>Pemberitahuan pemrosesan lintas negara:</strong> Penyedia layanan pihak ketiga
-            di atas (Google, Cloudflare, Resend, dan OpenStreetMap) mengoperasikan infrastruktur
-            global sehingga dapat memproses data teknis terkait pada server yang berlokasi di luar
-            wilayah Negara Kesatuan Republik Indonesia sesuai kebijakan privasi masing-masing
-            layanan, dan alamat IP perangkat pengunjung terlihat langsung oleh server OpenStreetMap
-            pada saat peramban memuat peta interaktif.
+            <strong>Pemberitahuan pemrosesan lintas negara:</strong> Penyedia layanan di atas
+            (Google, Cloudflare, Resend, dan OpenStreetMap) mengoperasikan infrastruktur global
+            sehingga dapat memproses data teknis terkait pada server di luar wilayah Negara Kesatuan
+            Republik Indonesia sesuai kebijakan privasi masing-masing layanan.
           </p>
         </div>
       </div>
@@ -495,37 +414,32 @@ const subjectRights = [
         <h2 id="section-4-title" class="text-brand-navy text-lg font-bold">
           4. Pihak yang Dapat Melihat Data
         </h2>
-        <p class="text-text-muted mt-2 max-w-3xl text-base">
-          Akses terhadap data di dalam SIDATA dibatasi berdasarkan sifat data dan peran pengguna:
+        <p class="text-text-muted mt-2 text-base">
+          Akses terhadap data di dalam SIDATA dibatasi berdasarkan peran pengguna:
         </p>
 
         <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="rounded-btn border-border border bg-white p-5">
             <h3 class="text-brand-navy text-base font-bold">Masyarakat Umum (Publik)</h3>
             <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Dapat melihat data statistik agregat, artikel cerita, dokumen publikasi yang telah
-              diterbitkan, daftar pejabat kelurahan (SOTK), nama penulis cerita, serta nama, nomor
-              telepon/WhatsApp pelayanan, alamat, dan titik lokasi Ketua RT maupun pengelola Bank
-              Sampah Unit yang dipublikasikan.
+              Hanya dapat melihat konten statistik, cerita, publikasi, serta informasi pejabat
+              kelurahan, Ketua RT, dan pengelola BSU yang dipublikasikan (lihat Bagian 1.d).
             </p>
           </div>
 
           <div class="rounded-btn border-border border bg-white p-5">
             <h3 class="text-brand-navy text-base font-bold">Editor Konten</h3>
             <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Dapat menambah dan memperbarui data indikator statistik, konten cerita, katalog
-              publikasi, titik peta, dan direktori Ketua RT, serta melihat ringkasan perubahan
-              konten terbaru. Editor tidak memiliki akses ke daftar akun pengguna maupun catatan
-              aktivitas keamanan lengkap.
+              Dapat mengelola data statistik dan konten publik serta melihat ringkasan perubahan
+              konten terbaru, tanpa akses ke daftar akun pengguna maupun log audit keamanan.
             </p>
           </div>
 
           <div class="rounded-btn border-border border bg-white p-5">
             <h3 class="text-brand-navy text-base font-bold">Administrator</h3>
             <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Memiliki akses penuh untuk mengelola akun dan peran pengguna, mengaktifkan atau
-              menonaktifkan akun, mengatur konfigurasi portal, serta meninjau catatan aktivitas
-              keamanan aplikasi untuk keperluan pengawasan dan pengamanan sistem.
+              Memiliki akses pengelolaan konten, manajemen akun dan peran pengguna, konfigurasi
+              sistem, serta peninjauan log audit keamanan.
             </p>
           </div>
         </div>
@@ -543,9 +457,8 @@ const subjectRights = [
           <h2 id="section-5-title" class="text-brand-navy text-lg font-bold">
             5. Penyimpanan dan Keamanan
           </h2>
-          <p class="text-brand-navy mt-2 max-w-3xl text-base leading-relaxed">
-            SIDATA menerapkan langkah pengamanan teknis sesuai fungsi nyata yang terdapat di dalam
-            sistem:
+          <p class="text-brand-navy mt-2 text-base leading-relaxed">
+            Langkah pengamanan teknis dan ketentuan masa penyimpanan data pada SIDATA:
           </p>
         </div>
 
@@ -554,26 +467,22 @@ const subjectRights = [
             <h3 class="text-brand-navy text-base font-bold">Langkah Pengamanan Data</h3>
             <ul class="text-brand-navy mt-2.5 list-disc space-y-2 pl-5 text-sm leading-relaxed">
               <li>
-                <strong>Penyandian kata sandi dan kode OTP:</strong> Kata sandi akun dan kode
-                verifikasi sekali pakai (OTP) disimpan dalam bentuk tersandi satu arah yang tidak
-                dapat dikembalikan ke teks aslinya. Kata sandi, token sesi, dan kode OTP tidak
-                dicatat dalam catatan aktivitas keamanan aplikasi.
+                <strong>Penyandian kata sandi dan OTP:</strong> Disimpan menggunakan penyandian satu
+                arah (<em>hash</em>) yang tidak dapat dikembalikan ke teks aslinya, serta tidak
+                pernah dicatat di dalam log audit.
               </li>
               <li>
-                <strong>Pengamanan sesi dan formulir:</strong> Cookie sesi diamankan agar tidak
-                dapat dibaca oleh skrip berbahaya di peramban, cookie sementara untuk proses masuk
-                Google disandikan, dan setiap permintaan perubahan data dilindungi dari pemalsuan
-                permintaan lintas situs.
+                <strong>Pengamanan sesi dan formulir:</strong> Cookie sesi dilindungi dari pembacaan
+                skrip peramban (<em>httpOnly</em>), cookie OAuth disandikan, dan setiap permintaan
+                perubahan data dilindungi token anti-CSRF.
               </li>
               <li>
-                <strong>Penghapusan metadata foto otomatis:</strong> Setiap foto yang diunggah oleh
-                pengelola melalui sistem diproses ulang secara otomatis untuk menghapus metadata
-                bawaan kamera (termasuk informasi koordinat lokasi pengambilan foto) sebelum
-                disajikan kepada publik.
+                <strong>Penghapusan metadata foto otomatis:</strong> Metadata bawaan kamera (EXIF,
+                termasuk koordinat lokasi foto) dihapus otomatis saat foto diunggah.
               </li>
               <li>
-                <strong>Pelindungan catatan keamanan:</strong> Catatan aktivitas keamanan aplikasi
-                dilindungi dari pengubahan isi maupun penghapusan sembarangan dari dalam aplikasi.
+                <strong>Pelindungan catatan keamanan:</strong> Log audit dilindungi dari pengubahan
+                isi maupun penghapusan dari dalam aplikasi.
               </li>
             </ul>
           </div>
@@ -582,26 +491,23 @@ const subjectRights = [
             <h3 class="text-brand-navy text-base font-bold">Masa Penyimpanan (Retensi) Data</h3>
             <ul class="text-brand-navy mt-2.5 list-disc space-y-2 pl-5 text-sm leading-relaxed">
               <li>
-                <strong>Sesi masuk dan kode OTP:</strong> Token akses aktif hanya disimpan di memori
-                peramban selama sesi berlangsung, cookie pembaruan sesi masuk berlaku selama 24 jam
-                (atau sampai pengguna keluar), dan kode OTP berlaku selama 15 menit dengan batas
-                maksimal 5 kali percobaan gagal.
+                <strong>Sesi masuk dan kode OTP:</strong> Token akses hanya disimpan di memori
+                peramban selama sesi berlangsung, cookie pembaruan sesi berlaku 24 jam, dan kode OTP
+                berlaku 15 menit (maksimal 5 percobaan gagal).
               </li>
               <li>
-                <strong>Berkas media yang tidak terpakai:</strong> Berkas foto atau dokumen unggahan
-                pengelola yang batal dipasang atau telah dilepas dari konten publik akan dibersihkan
-                melalui proses pemeliharaan terjadwal setelah melewati masa tenggang.
+                <strong>Berkas media tidak terpakai:</strong> Unggahan yang batal dipasang atau
+                dilepas dari konten publik dihapus melalui pemeliharaan terjadwal setelah masa
+                tenggang.
               </li>
               <li>
                 <strong>Data akun yang dinonaktifkan:</strong>
                 {{ PRIVACY_POLICY_TODOS.inactiveAccountRetention }}.
               </li>
               <li>
-                <strong>Catatan aktivitas keamanan (log audit):</strong> Sistem mendukung pengaturan
-                masa simpan per tingkat keparahan aktivitas dan pembersihan berkala atas catatan
-                lama yang telah melewati batas masa simpan (kecuali catatan tingkat kritis yang
-                belum ditinjau Administrator). Kebijakan masa simpan operasional mengacu pada
-                {{ PRIVACY_POLICY_TODOS.auditLogRetention }}.
+                <strong>Catatan aktivitas keamanan (log audit):</strong> Mendukung pembersihan
+                berkala per tingkat keparahan (kecuali catatan kritis yang belum ditinjau
+                Administrator), mengacu pada {{ PRIVACY_POLICY_TODOS.auditLogRetention }}.
               </li>
             </ul>
           </div>
@@ -620,9 +526,8 @@ const subjectRights = [
           <h2 id="section-6-title" class="text-brand-navy text-lg font-bold">
             6. Hak Pengguna dan Penghapusan Data
           </h2>
-          <p class="text-text-muted mt-2 max-w-3xl text-base">
-            Sesuai dengan <strong>UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</strong>,
-            Anda memiliki hak-hak sebagai Subjek Data Pribadi berikut:
+          <p class="text-text-muted mt-2 text-base">
+            Hak-hak Anda sebagai Subjek Data Pribadi beserta mekanisme pelaksanaannya:
           </p>
         </div>
 
@@ -643,15 +548,10 @@ const subjectRights = [
               Mekanisme Penonaktifan &amp; Penghapusan Akun Pengguna
             </h3>
             <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Ketika permohonan penghapusan akun diproses oleh Administrator, sistem melakukan
-              <strong>penonaktifan akun</strong> (<em>soft-delete</em>) yang secara langsung
-              mencabut seluruh sesi masuk aktif dan menghentikan akses akun tersebut ke dalam
-              sistem. Sistem <strong>tidak melakukan penghapusan permanen secara otomatis</strong>
-              pada saat akun dinonaktifkan guna menjaga keutuhan riwayat pengelolaan data.
-            </p>
-            <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Ketentuan masa simpan data akun nonaktif dan prosedur penghapusan permanen mengikuti:
-              {{ PRIVACY_POLICY_TODOS.inactiveAccountRetention }}.
+              Permohonan penghapusan akun diproses oleh Administrator melalui
+              <strong>penonaktifan akun</strong> (<em>soft-delete</em>) yang langsung mencabut
+              seluruh sesi masuk aktif dan menghentikan akses akun untuk menjaga keutuhan riwayat
+              pengelolaan data.
             </p>
           </div>
 
@@ -660,16 +560,10 @@ const subjectRights = [
               Mekanisme Koreksi atau Penghapusan bagi Pihak Tanpa Akun
             </h3>
             <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Bagi Ketua RT, pengelola Bank Sampah Unit (BSU), perangkat kelurahan, maupun pihak
-              lain yang tidak memiliki akun pengguna namun data nama, jabatan, nomor
-              telepon/WhatsApp, alamat, atau titik lokasinya ditampilkan pada halaman publik SIDATA,
-              Anda berhak mengajukan koreksi, pembaruan, atau penghapusan data tersebut.
-            </p>
-            <p class="text-brand-navy mt-2 text-sm leading-relaxed">
-              Permohonan dapat disampaikan kepada pengelola data melalui kontak resmi di bawah ini
-              atau secara langsung melalui Kantor {{ institutionName }} agar diperbarui atau dihapus
-              oleh Editor/Administrator melalui sistem pengelolaan konten. Jangka waktu tanggapan
-              permohonan mengacu pada: {{ PRIVACY_POLICY_TODOS.subjectRightsResponseTime }}.
+              Ketua RT, pengelola BSU, perangkat kelurahan, atau pihak lain yang datanya tercantum
+              pada halaman publik (Bagian 1.d) dapat mengajukan koreksi atau penghapusan melalui
+              kontak resmi pada Bagian 8 atau langsung di Kantor {{ institutionName }}. Jangka waktu
+              tanggapan mengacu pada: {{ PRIVACY_POLICY_TODOS.subjectRightsResponseTime }}.
             </p>
           </div>
         </div>
@@ -688,11 +582,10 @@ const subjectRights = [
         </h2>
         <div class="rounded-btn border-border mt-4 border bg-white p-5 sm:p-6">
           <p class="text-brand-navy text-base leading-relaxed">
-            Kebijakan Privasi ini dapat ditinjau dan diperbarui dari waktu ke waktu untuk
-            menyesuaikan dengan perkembangan fitur pada portal SIDATA, prosedur operasional
-            pengelolaan data di lingkungan {{ institutionName }}, maupun perubahan peraturan
-            perundang-undangan yang berlaku. Setiap perubahan akan dipublikasikan pada halaman ini
-            beserta pembaruan keterangan tanggal di bagian atas dokumen.
+            Kebijakan Privasi ini dapat diperbarui sewaktu-waktu sesuai perkembangan fitur SIDATA,
+            prosedur operasional di lingkungan {{ institutionName }}, atau perubahan peraturan
+            perundang-undangan. Setiap pembaruan akan dipublikasikan pada halaman ini beserta
+            tanggal perubahannya.
           </p>
         </div>
       </div>
@@ -706,10 +599,9 @@ const subjectRights = [
     >
       <div class="mx-auto max-w-5xl">
         <h2 id="section-8-title" class="text-brand-navy text-lg font-bold">8. Kontak</h2>
-        <p class="text-text-muted mt-2 max-w-3xl text-base">
-          Apabila Anda memiliki pertanyaan mengenai Kebijakan Privasi ini atau ingin mengajukan
-          permohonan terkait hak Subjek Data Pribadi Anda, silakan hubungi Kantor
-          {{ institutionName }} melalui saluran berikut:
+        <p class="text-text-muted mt-2 text-base">
+          Untuk pertanyaan mengenai Kebijakan Privasi ini atau pengajuan permohonan hak Subjek Data
+          Pribadi, hubungi Kantor {{ institutionName }} melalui saluran berikut:
         </p>
 
         <dl
@@ -742,7 +634,12 @@ const subjectRights = [
               Email Kontak
             </dt>
             <dd class="text-brand-navy mt-1 text-base font-semibold">
-              {{ PRIVACY_POLICY_TODOS.contactEmail }}
+              <a
+                :href="`mailto:${contactEmail}`"
+                class="focus-visible:outline-brand-navy rounded-xs break-all underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {{ contactEmail }}
+              </a>
             </dd>
           </div>
         </dl>
@@ -750,7 +647,7 @@ const subjectRights = [
     </section>
 
     <TentangFeatureBand heading="Permohonan Informasi Publik (PPID)">
-      <p class="text-brand-navy mt-2 max-w-3xl text-base">
+      <p class="text-brand-navy mt-2 text-base">
         Untuk permohonan data atau dokumen informasi publik berdasarkan UU No. 14 Tahun 2008 tentang
         Keterbukaan Informasi Publik, silakan pelajari panduan alur resmi menuju PPID Pemerintah
         Kota Balikpapan.
