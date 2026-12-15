@@ -7,6 +7,7 @@ import { assertAuditLogAcknowledgeOnlyUpdate, AuditLogImmutableError } from './a
 // is the officially documented adapter for both MySQL and MariaDB — this is the correct
 // choice for our MySQL database, not a MariaDB-specific shortcut.
 const databaseUrl = new URL(DATABASE_URL);
+const cachingRsaPublicKey = process.env.MYSQL_CACHING_RSA_PUBLIC_KEY_PATH?.trim();
 
 const basePrisma = new PrismaClient({
   adapter: new PrismaMariaDb({
@@ -15,6 +16,7 @@ const basePrisma = new PrismaClient({
     user: decodeURIComponent(databaseUrl.username),
     password: decodeURIComponent(databaseUrl.password),
     database: databaseUrl.pathname.slice(1),
+    ...(cachingRsaPublicKey ? { cachingRsaPublicKey } : {}),
   }),
 });
 
