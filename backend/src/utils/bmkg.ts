@@ -41,7 +41,21 @@ export async function fetchBmkgForecast(
       ? options.timeoutMs
       : WEATHER_FETCH_TIMEOUT_MS;
 
-  const url = `${baseUrl}?adm4=${encodeURIComponent(adm4)}`;
+  const endpoint = new URL(baseUrl);
+  const path = endpoint.pathname.replace(/\/+$/, '');
+  const official =
+    (endpoint.origin === 'https://api.bmkg.go.id' && path === '/publik/prakiraan-cuaca') ||
+    (endpoint.origin === 'https://www.bmkg.go.id' && path === '/publik/cuaca');
+
+  if (official) {
+    endpoint.hostname = 'www.bmkg.go.id';
+    endpoint.pathname = `/publik/cuaca/${encodeURIComponent(adm4)}`;
+    endpoint.searchParams.delete('adm4');
+  } else {
+    endpoint.searchParams.set('adm4', adm4);
+  }
+
+  const url = endpoint.toString();
   const response = await fetch(url, {
     signal: AbortSignal.timeout(timeoutMs),
     redirect: 'error',
